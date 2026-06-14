@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Programming - Lecture 3 | Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Exo+2:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080c18;
+  --blue:#6c63ff;
+  --green:#22d3a5;
+  --red:#f43f5e;
+  --yellow:#fde047;
+  --purple:#a78bfa;
+  --orange:#fb923c;
+  --card:#101830;
+  --card2:#141d3a;
+  --border:rgba(255,255,255,0.08);
+  --text:#e9ecf6;
+  --text-dim:#9aa3c0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Exo 2','Cairo',sans-serif;
+  overflow:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+canvas#stars{
+  position:fixed;inset:0;z-index:0;background:var(--bg);
+}
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:#0d1326;}
+::-webkit-scrollbar-thumb{background:#2a3354;border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:#3d4870;}
+
+.screen{
+  position:fixed;inset:0;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 16px 60px;
+  overflow-y:auto;
+  opacity:1;transform:translateY(0) scale(1);
+  transition:opacity .5s cubic-bezier(.4,0,.2,1), transform .5s cubic-bezier(.4,0,.2,1);
+}
+.screen.hidden{
+  opacity:0;transform:translateY(24px) scale(.98);pointer-events:none;
+}
+
+/* ===== HOME ===== */
+.home-content{
+  max-width:640px;width:100%;margin:auto;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.logo{
+  width:90px;height:90px;border-radius:22px;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;box-shadow:0 10px 40px rgba(108,99,255,.4);
+  animation:swing 3s ease-in-out infinite;
+  margin-bottom:6px;
+}
+@keyframes swing{0%,100%{transform:rotate(-7deg);}50%{transform:rotate(7deg);}}
+.title{font-size:1.9rem;font-weight:900;letter-spacing:1px;}
+.subtitle{color:var(--text-dim);font-size:1rem;font-weight:600;}
+.teacher{
+  color:var(--green);font-weight:800;font-size:.95rem;
+  background:rgba(34,211,165,.1);padding:4px 14px;border-radius:20px;
+  border:1px solid rgba(34,211,165,.25);
+}
+.home-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  width:100%;margin-top:22px;
+}
+.home-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:18px;padding:22px 12px;cursor:pointer;
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+}
+.home-card:hover{
+  transform:translateY(-6px);border-color:var(--blue);
+  box-shadow:0 12px 30px rgba(108,99,255,.25);
+}
+.hc-icon{font-size:2.2rem;margin-bottom:8px;}
+.hc-title{font-weight:800;font-size:1rem;margin-bottom:4px;}
+.hc-desc{font-size:.75rem;color:var(--text-dim);}
+.home-footer{
+  margin-top:28px;display:flex;gap:24px;color:var(--text-dim);font-weight:700;font-size:.9rem;
+}
+.home-footer span span{color:var(--yellow);font-size:1.1rem;}
+
+/* ===== TOPBAR (map/study back) ===== */
+.screen-topbar{
+  width:100%;max-width:900px;display:flex;align-items:center;gap:14px;margin-bottom:20px;
+}
+.btn-back{
+  background:var(--card);border:1px solid var(--border);color:var(--text);
+  padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer;
+  font-family:inherit;font-size:.9rem;transition:all .3s;
+}
+.btn-back:hover{border-color:var(--blue);color:var(--blue);}
+.screen-topbar h2{font-size:1.3rem;font-weight:800;}
+
+/* ===== MAP ===== */
+.map-grid{
+  width:100%;max-width:900px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;
+}
+.topic-card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:20px;cursor:pointer;text-align:center;position:relative;
+  transition:all .35s cubic-bezier(.4,0,.2,1);
+  opacity:0;animation:fadeInUp .55s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.topic-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--tc);
+  box-shadow:0 12px 30px rgba(0,0,0,.4);
+}
+.topic-num{
+  position:absolute;top:10px;left:12px;font-size:.75rem;color:var(--text-dim);font-weight:800;
+}
+.topic-icon{font-size:2.4rem;margin:10px 0 8px;}
+.topic-name{font-weight:800;font-size:.95rem;margin-bottom:6px;line-height:1.4;}
+.topic-qcount{font-size:.75rem;color:var(--text-dim);font-weight:600;}
+
+/* ===== STUDY ===== */
+#screen-study{padding-top:24px;}
+#study-content{width:100%;max-width:760px;display:flex;flex-direction:column;gap:18px;}
+.study-header{display:flex;align-items:center;gap:16px;margin-bottom:6px;}
+.study-icon{
+  width:64px;height:64px;border-radius:16px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;
+}
+.study-header h2{font-size:1.3rem;font-weight:800;margin-bottom:6px;}
+.qcount-badge{
+  background:rgba(255,255,255,.06);padding:4px 12px;border-radius:10px;
+  font-size:.75rem;font-weight:700;color:var(--text-dim);
+}
+.keypoints{display:flex;flex-direction:column;gap:12px;}
+.keypoint-card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:16px 18px;display:flex;gap:14px;align-items:flex-start;
+  opacity:0;animation:slideInRight .55s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes slideInRight{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+.kp-icon{font-size:1.6rem;flex-shrink:0;margin-top:2px;}
+.kp-label{font-weight:800;margin-bottom:4px;font-size:.95rem;}
+.kp-text{font-size:.9rem;line-height:1.9;color:var(--text);}
+.kp-text .hl-blue{color:var(--blue);font-weight:800;}
+.kp-text .hl-green{color:var(--green);font-weight:800;}
+.kp-text .hl-red{color:var(--red);font-weight:800;}
+.kp-text .hl-yellow{color:var(--yellow);font-weight:800;}
+.kp-text .hl-purple{color:var(--purple);font-weight:800;}
+
+.extra-table{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:14px;overflow-x:auto;
+  opacity:0;animation:slideInRight .6s cubic-bezier(.4,0,.2,1) forwards;
+  animation-delay:.3s;
+}
+.extra-table table{width:100%;border-collapse:collapse;font-size:.85rem;}
+.extra-table th{
+  background:rgba(108,99,255,.15);color:var(--blue);padding:10px 12px;
+  text-align:right;font-weight:800;border-bottom:1px solid var(--border);
+}
+.extra-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text);}
+.extra-table tr:last-child td{border-bottom:none;}
+
+.basmoga-box{
+  background:rgba(253,224,71,.08);border:1px solid rgba(253,224,71,.25);
+  border-radius:16px;padding:16px 18px;
+}
+.basmoga-title{font-weight:800;color:var(--yellow);margin-bottom:10px;font-size:.95rem;}
+.basmoga-box ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.basmoga-box li{
+  font-size:.85rem;line-height:1.8;padding-right:18px;position:relative;color:var(--text);
+}
+.basmoga-box li::before{content:"💡";position:absolute;right:0;top:0;}
+
+.study-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;}
+.btn{
+  flex:1;min-width:160px;padding:14px 20px;border-radius:14px;border:none;
+  font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(108,99,255,.35);}
+.btn-secondary{background:var(--card2);color:var(--text);border:1px solid var(--border);}
+.btn-secondary:hover{border-color:var(--text-dim);}
+
+/* ===== QUIZ ===== */
+#screen-quiz{padding-top:20px;}
+.quiz-topbar{
+  width:100%;max-width:680px;display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;
+}
+.btn-exit{
+  background:var(--card);border:1px solid var(--border);color:var(--red);
+  padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer;font-family:inherit;font-size:.85rem;
+}
+.progress-bar{
+  flex:1;height:10px;background:var(--card2);border-radius:6px;overflow:hidden;min-width:100px;
+}
+.progress-fill{
+  height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--purple));
+  border-radius:6px;transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.quiz-badge{
+  color:#0a0e1a;font-weight:800;font-size:.75rem;padding:6px 12px;border-radius:10px;
+  white-space:nowrap;
+}
+.quiz-score{font-weight:800;font-size:.85rem;color:var(--green);white-space:nowrap;}
+.quiz-counter{
+  width:100%;max-width:680px;text-align:left;color:var(--text-dim);font-size:.8rem;
+  font-weight:700;margin-bottom:6px;
+}
+.question-card{
+  width:100%;max-width:680px;background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:24px;
+}
+.question-card.slide-in{animation:slideInRight .5s cubic-bezier(.4,0,.2,1);}
+.question-type{
+  display:inline-block;color:#0a0e1a;font-weight:800;font-size:.7rem;
+  padding:5px 14px;border-radius:20px;margin-bottom:14px;
+}
+.question-text{font-size:1.1rem;font-weight:700;line-height:1.9;margin-bottom:20px;}
+.question-options{display:flex;flex-direction:column;gap:10px;}
+.option{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);cursor:pointer;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+}
+.option:hover{background:rgba(255,255,255,.06);border-color:var(--blue);}
+.option.correct{background:rgba(34,211,165,.15);border-color:var(--green);}
+.option.wrong{background:rgba(244,63,94,.15);border-color:var(--red);animation:shake .4s;}
+.option.disabled{pointer-events:none;cursor:default;}
+.option.disabled:hover{background:inherit;}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-6px);}
+  80%{transform:translateX(6px);}
+}
+.option-letter{
+  width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.06);
+  display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:.85rem;
+}
+.option-text{font-size:.92rem;line-height:1.7;direction:ltr;text-align:right;font-family:'Exo 2','Cairo',sans-serif;}
+
+.hint-box{
+  width:100%;max-width:680px;background:rgba(253,224,71,.08);
+  border:1px solid rgba(253,224,71,.25);border-radius:16px;padding:16px 18px;margin-top:14px;
+  opacity:0;transform:translateY(-10px);transition:all .4s cubic-bezier(.4,0,.2,1);
+}
+.hint-box.hidden{display:none;}
+.hint-box:not(.hidden){opacity:1;transform:translateY(0);}
+.hint-title{font-weight:800;color:var(--yellow);margin-bottom:6px;font-size:.85rem;}
+.hint-text{font-size:.85rem;line-height:1.8;color:var(--text);}
+
+#next-btn{width:100%;max-width:680px;margin-top:16px;}
+#next-btn.hidden{display:none;}
+
+.flash-popup{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.5);
+  padding:18px 40px;border-radius:20px;font-size:1.4rem;font-weight:900;
+  z-index:1000;opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.4,0,.2,1);
+}
+.flash-popup.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+.flash-popup.correct{background:rgba(34,211,165,.95);color:#0a0e1a;}
+.flash-popup.wrong{background:rgba(244,63,94,.95);color:#fff;}
+
+/* ===== SECTION TRANSITION ===== */
+.section-transition{
+  position:fixed;inset:0;z-index:2000;background:rgba(8,12,24,.95);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .4s ease;
+}
+.section-transition.hidden{opacity:0;pointer-events:none;}
+.st-icon{font-size:4rem;animation:swing 1.2s ease-in-out infinite;}
+.st-name{font-size:1.4rem;font-weight:900;text-align:center;padding:0 20px;}
+.st-label{color:var(--text-dim);font-size:.85rem;font-weight:700;}
+
+/* ===== RESULTS ===== */
+.results-content{
+  max-width:480px;width:100%;margin:auto;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.result-emoji{font-size:5rem;animation:bounce 1s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-22px);}}
+.result-score{font-size:2.6rem;font-weight:900;color:var(--green);}
+.result-pct{font-size:1.2rem;font-weight:800;color:var(--text-dim);}
+.result-msg{font-size:1.4rem;font-weight:900;margin:10px 0;}
+.result-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin:10px 0 18px;
+}
+.result-stat{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 8px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.result-stat span:first-child{font-size:1.4rem;font-weight:900;color:var(--blue);}
+.result-stat span:last-child{font-size:.75rem;color:var(--text-dim);font-weight:700;}
+.results-buttons{display:flex;gap:12px;width:100%;flex-wrap:wrap;}
+
+.confetti{
+  position:fixed;top:-20px;width:10px;height:10px;border-radius:2px;z-index:3000;
+  animation:confettiFall linear forwards;
+}
+@keyframes confettiFall{
+  from{transform:translateY(0) rotate(0deg);opacity:1;}
+  to{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+@media (max-width:640px){
+  .home-cards{grid-template-columns:1fr;}
+  .title{font-size:1.5rem;}
+  .question-text{font-size:1rem;}
+  .result-emoji{font-size:4rem;}
+  .result-score{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- SCREEN 1: HOME -->
+<div id="screen-home" class="screen">
+  <div class="home-content">
+    <div class="logo">⚙️</div>
+    <div class="title">System Programming</div>
+    <div class="subtitle">Lecture 3 — Summary &amp; Review Questions</div>
+    <div class="teacher">Lecture 3 – البصموجة
+</div>
+    <div class="home-cards">
+      <div class="home-card" onclick="goMap()">
+        <div class="hc-icon">🗺️</div>
+        <div class="hc-title">خريطة المواضيع</div>
+        <div class="hc-desc">استعرض كل المواضيع بالتفصيل</div>
+      </div>
+      <div class="home-card" onclick="startFullQuiz()">
+        <div class="hc-icon">🎯</div>
+        <div class="hc-title">الكويز الكامل</div>
+        <div class="hc-desc">اختبر نفسك في كل الأسئلة</div>
+      </div>
+      <div class="home-card" onclick="goQuickSummary()">
+        <div class="hc-icon">⚡</div>
+        <div class="hc-title">ملخص سريع</div>
+        <div class="hc-desc">كل البصمجات في صفحة واحدة</div>
+      </div>
+    </div>
+    <div class="home-footer">
+      <span><span id="total-questions">0</span> سؤال</span>
+      <span><span id="total-topics">0</span> مواضيع</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: MAP -->
+<div id="screen-map" class="screen hidden">
+  <div class="screen-topbar">
+    <button class="btn-back" onclick="goHome()">← الرئيسية</button>
+    <h2>🗺️ خريطة المواضيع</h2>
+  </div>
+  <div id="map-grid" class="map-grid"></div>
+</div>
+
+<!-- SCREEN 3: STUDY -->
+<div id="screen-study" class="screen hidden">
+  <div id="study-content"></div>
+</div>
+
+<!-- SCREEN 4: QUIZ -->
+<div id="screen-quiz" class="screen hidden">
+  <div class="quiz-topbar">
+    <button class="btn-exit" onclick="goHome()">✕ خروج</button>
+    <div class="progress-bar"><div id="quiz-progress-fill" class="progress-fill"></div></div>
+    <div id="quiz-badge" class="quiz-badge"></div>
+    <div id="quiz-score" class="quiz-score">النتيجة: 0</div>
+  </div>
+  <div id="quiz-counter" class="quiz-counter"></div>
+  <div id="question-card" class="question-card">
+    <div id="question-type" class="question-type"></div>
+    <div id="question-text" class="question-text"></div>
+    <div id="question-options" class="question-options"></div>
+  </div>
+  <div id="hint-box" class="hint-box hidden">
+    <div class="hint-title">👆 البصموجة</div>
+    <div class="hint-text"></div>
+  </div>
+  <button id="next-btn" class="btn btn-primary hidden" onclick="nextQuestion()">التالي ←</button>
+</div>
+
+<!-- SCREEN 5: RESULTS -->
+<div id="screen-results" class="screen hidden">
+  <div class="results-content">
+    <div id="result-emoji" class="result-emoji">🏆</div>
+    <div id="result-score" class="result-score">0 / 0</div>
+    <div id="result-pct" class="result-pct">0%</div>
+    <div id="result-msg" class="result-msg"></div>
+    <div class="result-grid">
+      <div class="result-stat"><span id="result-correct">0</span><span>صح</span></div>
+      <div class="result-stat"><span id="result-wrong">0</span><span>غلط</span></div>
+      <div class="result-stat"><span id="result-pctgrid">0%</span><span>النسبة</span></div>
+    </div>
+    <div class="results-buttons">
+      <button class="btn btn-primary" onclick="restartQuiz()">تاني من الأول 🔄</button>
+      <button class="btn btn-secondary" onclick="goHome()">الرئيسية 🏠</button>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION TRANSITION -->
+<div id="section-transition" class="section-transition hidden">
+  <div class="st-icon">🔤</div>
+  <div class="st-name"></div>
+  <div class="st-label">الموضوع التالي</div>
+</div>
+
+<!-- FLASH POPUP -->
+<div id="flash-popup" class="flash-popup"></div>
+
+<!-- CONFETTI CONTAINER -->
+<div id="confetti-container"></div>
+
+<script>
+/* ===================== DATA ===================== */
+const topics = [
+  {
+    name: 'Empty String & Token Delimiters',
+    nameAr: 'النص الفارغ ومحددات الـ Tokens',
+    icon: '🔤',
+    color: '#6c63ff',
+    qCount: 4,
+    keyPoints: [
+      {icon:'∅', label:'Empty String', text:'الـ <span class="hl-yellow">empty string</span> بترمز ليها بالرمز <span class="hl-red">ε (epsilon)</span> وهي تعبر عن نص فارغ تماماً'},
+      {icon:'🔚', label:'Token Delimiters - التعريف', text:'هي <span class="hl-blue">characters</span> بتمثل نهاية الـ token، و<span class="hl-green">may (NOT always)</span> تكون tokens بنفسها أو ممكن يتم تجاهلها من الـ compiler'},
+      {icon:'🚫', label:'الـ Ignored Delimiters', text:'الـ <span class="hl-red">White spaces</span> و الـ <span class="hl-red">Comments</span> بيتم تجاهلهم تماماً من الـ compiler'},
+      {icon:'📂', label:'Categories of Token Delimiters', text:'1) <span class="hl-blue">Special Symbols</span> (+, -, ....)<br>2) <span class="hl-green">White spaces</span>: blanks, newlines, tab characters<br>3) <span class="hl-yellow">Comments</span>'}
+    ],
+    basmoga: [
+      'لو السؤال طلب تعد كل token delimiters حتى المتجاهلة منها (Including) يبقى لازم تعد الكومنت كمان',
+      'لو السؤال قال NOT including الـ delimiters المتجاهلة → اتجاهل الكومنت تماماً من العدّ',
+      'الـ epsilon (ε) هو الرمز اللي يعبر عن نص فارغ - مش δ ولا χ ولا φ',
+      'White spaces و Comments بيتم تجاهلهم من الـ compiler، لكن لسه يعتبروا token delimiters'
+    ],
+    extra: {type:'table', rows:[
+      ['الجزء من: result /* addition */ = firstValue + secondValue;','Token Delimiter؟'],
+      ['/* addition */ (Comment)','نعم - لكن يتم تجاهله'],
+      ['=','نعم'],
+      ['+','نعم'],
+      [';','نعم']
+    ]}
+  },
+  {
+    name: 'Symbols & Keywords',
+    nameAr: 'الرموز والـ Keywords',
+    icon: '🔑',
+    color: '#f43f5e',
+    qCount: 5,
+    keyPoints: [
+      {icon:'🔡', label:'Letters & Cases', text:'<span class="hl-blue">Lower Case</span> = [a-z] | <span class="hl-green">Upper Case</span> = [A-Z] | <span class="hl-yellow">Letter</span> = [a-zA-Z]'},
+      {icon:'🔢', label:'Digits', text:'<span class="hl-blue">Digits</span> = [0-9] | <span class="hl-red">NonZeroDigit</span> = [1-9] | <span class="hl-green">Hexadecimal Number</span> = [0-9A-F]'},
+      {icon:'⚙️', label:'Binary & Sign & Underscore', text:'<span class="hl-yellow">Binary Numbers</span> = (0|1) | <span class="hl-blue">Leading Sign</span> = "+" | - | <span class="hl-red">Underscore</span> = _'},
+      {icon:'🧩', label:'الأوبريترز الأساسية', text:'<span class="hl-green">one or more</span> = + | <span class="hl-blue">zero or more</span> = * | <span class="hl-yellow">may or may not</span> = ?'},
+      {icon:'🔗', label:'Start with / Followed by / or', text:'<span class="hl-red">Start with</span> = بداية دايرة جديدة | <span class="hl-blue">Followed by</span> = o | <span class="hl-green">or</span> = |'}
+    ],
+    basmoga: [
+      'أحفظ هذا الجدول زي اسمك - هو أساس كل أسئلة الـ regular expression',
+      'خد بالك: علامة + بتيجي جوا علامتي تنصيص "+" لما تعبر عن Leading Sign، بينما علامة - بتيجي لوحدها',
+      'ممكن تستخدم الـ keyword لوحده زي digit أو letter في تعبيرك بدل ما تكتب الرينج كامل'
+    ],
+    extra: {type:'table', rows:[
+      ['Keyword','الرمز المستخدم'],
+      ['Lower Case','[a-z]'],
+      ['Upper Case','[A-Z]'],
+      ['Letter','[a-zA-Z]'],
+      ['Digits','[0-9]'],
+      ['NonZeroDigit','[1-9]'],
+      ['Hexadecimal Number','[0-9A-F]'],
+      ['Binary Numbers','(0|1)'],
+      ['Leading Sign','"+" | -'],
+      ['Underscore','_']
+    ]}
+  },
+  {
+    name: 'Identifiers & Numbers',
+    nameAr: 'أنماط الـ Identifiers والأرقام',
+    icon: '🆔',
+    color: '#fb923c',
+    qCount: 6,
+    keyPoints: [
+      {icon:'🆔', label:'Identifier عادي (Most Programming Languages)', text:'identifier = <span class="hl-blue">[a-zA-Z]</span> o (<span class="hl-green">[a-zA-Z]</span> | <span class="hl-red">[0-9]</span>)<span class="hl-yellow">*</span> → يبدأ بحرف ومتبوع بـ <span class="hl-green">zero or more</span> حروف أو أرقام'},
+      {icon:'➕', label:'C++/Java Identifier', text:'identifier = (<span class="hl-blue">letter</span> | <span class="hl-red">_</span>) o (<span class="hl-green">letter</span> | <span class="hl-yellow">digit</span> | <span class="hl-red">_</span>)<span class="hl-yellow">*</span> → يبدأ بـ <span class="hl-red">underscore أو letter</span> ومتبوع بـ zero or more من letters/digits/underscores'},
+      {icon:'🔢', label:'Natural Number', text:'<span class="hl-blue">0</span> | <span class="hl-red">[1-9]</span> o <span class="hl-green">[0-9]*</span> → يعني (صفر) أو (رقم من 1-9 متبوع بصفر أو أكثر من الأرقام)'},
+      {icon:'➕➖', label:'Signed Natural Number', text:'<span class="hl-blue">0</span> | (<span class="hl-yellow">"+" | -</span>)<span class="hl-red">?</span> <span class="hl-green">[1-9]</span> o <span class="hl-green">[0-9]*</span> → ممكن إشارة + أو - اختيارية في البداية (لاحظ علامة ?)'}
+    ],
+    basmoga: [
+      'خد بالك: علامة + هنا محطوطة جوا علامتي تنصيص "+" بينما علامة - لوحدها بدون تنصيص',
+      'الـ Natural Number ميبدأش بصفر إلا لو هو الرقم نفسه (0) - عشان كدا بنفصلها كحالة لوحدها',
+      'لو السؤال قال "starts with X or Y followed by zero or more Z" افهم إنها (X|Y) o (Z)*',
+      'في رسمة Identifier: هتبدأ بسهم letter، وبعدها دائرة نهاية (دايرتين في بعض) عليها loop'
+    ],
+    extra: {type:'table', rows:[
+      ['النوع','Regular Expression'],
+      ['Identifier (عادي)','[a-zA-Z] o ([a-zA-Z] | [0-9])*'],
+      ['C++/Java Identifier','(letter | _) o (letter | digit | _)*'],
+      ['Natural Number','0 | [1-9] o [0-9]*'],
+      ['Signed Natural Number','0 | ("+" | -)? [1-9] o [0-9]*']
+    ]}
+  },
+  {
+    name: 'Binary & Hexadecimal Numbers',
+    nameAr: 'أرقام Binary و Hexadecimal',
+    icon: '0️⃣',
+    color: '#a78bfa',
+    qCount: 5,
+    keyPoints: [
+      {icon:'🔢', label:'Binary Numbers - Regex', text:'binary number = <span class="hl-blue">one or more binary digits</span> = <span class="hl-green">(0|1)+</span> → استخدمنا <span class="hl-red">+</span> لأن الكلمة "one or more"'},
+      {icon:'🔄', label:'Binary Numbers - FA', text:'الرسمة: دائرة بداية → سهم <span class="hl-blue">0|1</span> → دائرة نهاية (دايرتين في بعض) وعليها <span class="hl-red">loop 0|1</span>'},
+      {icon:'🔠', label:'Hexadecimal Numbers - Regex', text:'hexadecimal number = <span class="hl-blue">one or more hexadecimal digits</span> followed by <span class="hl-green">x or X</span> = <span class="hl-red">[0-9A-F]+ (x|X)</span>'},
+      {icon:'🔄', label:'Hexadecimal Numbers - FA', text:'الرسمة: دائرة بداية → سهم <span class="hl-blue">hexDigit</span> → دائرة بها <span class="hl-red">loop hexDigit</span> → سهم <span class="hl-green">x|X</span> → دائرة نهاية (دايرتين في بعض)'}
+    ],
+    basmoga: [
+      'Binary Numbers لازم تستخدم (0|1) - مش [0|1] ولا 0|1 لوحدها بدون أقواس',
+      'في الـ Hexadecimal، الـ x|X بتيجي في الآخر بعد الأرقام الست عشرية، ومفيهاش loop عليها',
+      'لاحظ الفرق: في Binary اللوب على دائرة النهاية، بينما في Hexadecimal اللوب على دائرة وسطية قبل x|X',
+      'كلمة "one or more" = علامة + وكل ما تشوفها فكر في loop على دائرة النهاية (أو دائرة وسطية)'
+    ],
+    extra: {type:'table', rows:[
+      ['النوع','Regular Expression / شكل الـ FA'],
+      ['Binary Numbers','(0|1)+ → دائرة → 0|1 → دائرة نهاية بـ loop 0|1'],
+      ['Hexadecimal Numbers','[0-9A-F]+ (x|X) → دائرة → hexDigit → دائرة بـ loop hexDigit → x|X → دائرة نهاية']
+    ]}
+  }
+];
+
+const questions = [
+  // Topic 0: Empty String & Token Delimiters
+  {sec:0, type:'اختار الصح', q:'The empty string is represented by the symbol:', opts:['A. ε','B. δ','C. χ','D. φ'], ans:0, hint:'الـ epsilon (ε) هو رمز النص الفارغ، وداه ثابت في كل اللغات الرسمية - ميتغيرش'},
+  {sec:0, type:'اختار الصح', q:'Which of the following statements is TRUE about token delimiters?', opts:['A. Token delimiters are characters that represent end of tokens.','B. Token delimiters are always ignored by the compiler and can NOT be considered as tokens.','C. Comments are NOT considered as token delimiters.'], ans:0, hint:'تذكر: قد (may) تكون tokens أو تتجاهل - مش دايماً تتجاهل، والكومنتس هي نوع من token delimiters'},
+  {sec:0, type:'اختار الصح', q:'Consider: result /* addition */ = firstValue + secondValue; What is the total number of token delimiters that exist in this statement INCLUDING token delimiters that will be ignored by the compiler (ignore white spaces)?', opts:['A. 3','B. 5','C. 4'], ans:2, hint:'بنعد: الكومنت /* addition */ + = + + + ; = 4 delimiters بما فيهم الكومنت'},
+  {sec:0, type:'اختار الصح', q:'Consider the same statement. What is the total number of token delimiters that exist NOT including token delimiters that will be ignored by the compiler (ignore the Comment /**/ )?', opts:['A. 3','B. 5','C. 4'], ans:0, hint:'هنا نتجاهل الكومنت تماماً، فيتبقى: = و + و ; = 3 delimiters بس'},
+
+  // Topic 1: Symbols & Keywords
+  {sec:1, type:'اختار الصح', q:'Which regular expression represents the "Letter" keyword?', opts:['A. [a-z]','B. [A-Z]','C. [a-zA-Z]'], ans:2, hint:'Letter = [a-zA-Z] (يشمل الحروف الصغيرة والكبيرة معاً)'},
+  {sec:1, type:'اختار الصح', q:'Which regular expression represents "NonZeroDigit"?', opts:['A. [0-9]','B. [1-9]','C. [1-9A-F]'], ans:1, hint:'NonZeroDigit = [1-9] (من 1 إلى 9 بدون الصفر)'},
+  {sec:1, type:'اختار الصح', q:'Which regular expression represents "Hexadecimal Number" digits?', opts:['A. [0-9A-Z]','B. [0-9A-F]','C. [A-F]'], ans:1, hint:'Hexadecimal Number = [0-9A-F] (الأرقام من 0-9 + الحروف من A إلى F)'},
+  {sec:1, type:'True or False', q:'The keyword "Binary Numbers" is represented by the regular expression [0|1].', opts:['A. True','B. False'], ans:1, hint:'لأ، الصحيح هو (0|1) باستخدام علامة | للـ "or" داخل أقواس، مش [0|1]'},
+  {sec:1, type:'اختار الصح', q:'If you see the word "Followed by" in a question, which symbol should you use?', opts:['A. * (zero or more)','B. o (concatenation)','C. | (or)'], ans:1, hint:'Followed by = o (يعني هرسم الرمز ده بعد الرمز اللي قبله مباشرة)'},
+
+  // Topic 2: Identifiers & Numbers
+  {sec:2, type:'اختار الصح', q:'Which of the following is a regular expression that represents identifiers in most programming languages (an identifier starts with a letter followed by zero or more letters/digits)?', opts:['A. [a-zA-Z] o ([a-zA-Z] | [0-9])+','B. [a-zA-Z] o ([a-zA-Z] | [0-9])*','C. [0-9a-zA-Z] o ([a-zA-Z] | [0-9])*'], ans:1, hint:'starts with letter (بدون +) متبوعة بـ zero or more (*) من letters/digits، فـ + غلط ولازم تكون *'},
+  {sec:2, type:'اختار الصح', q:'Which of the following is a regular expression that represents identifiers in most programming languages?', opts:['A. [a-zA-Z] o ([a-zA-Z] | [0-9])*','B. [a-zA-Z] o [a-zA-Z0-9]*','C. ([a-z] | [A-Z]) o [a-zA-Z0-9]*','D. All of the above.'], ans:3, hint:'كل الاختيارات الثلاثة معبرة بطرق مختلفة عن نفس الفكرة (حرف يبدأ ثم zero or more من حروف/أرقام)، فكلهم صح'},
+  {sec:2, type:'اختار الصح', q:'Which of the following is a regular expression that represents C++/Java identifiers; an identifier in C++/Java starts with an underscore or a letter followed by zero or more letters/digits/underscores?', opts:['A. [a-zA-Z] | _ o ([a-zA-Z] | [0-9] | _)*','B. ([a-zA-Z] | _) o [a-zA-Z] | [0-9] | _*','C. ([a-zA-Z] | _) o ([a-zA-Z] | [0-9] | _)*'], ans:2, hint:'لازم نستخدم الأقواس بشكل صحيح: (letter|_) o (letter|digit|_)* - الأقواس بتحدد نطاق كل عملية بدقة'},
+  {sec:2, type:'اختار الصح', q:'Which of the following is a regular expression that represents a signed natural number that consists of one or more digits and may or may not have a leading sign: + or -?', opts:['A. ("+" | -)? o [0-9] o [0-9]*','B. 0 | (("+" | -)? o [1-9] o [0-9]*)','C. 0 | ((+ | -)? o [1-9] o [0-9]*)'], ans:1, hint:'لازم نفرق بين حالة الصفر (0) والأرقام الأخرى ([1-9])، وعلامة + لازم تكون جوا "" - فاختيار B هو الصحيح'},
+
+  // Topic 3: Binary & Hexadecimal Numbers
+  {sec:3, type:'اختار الصح', q:'Which of the following is a regular expression that represents binary numbers (a binary number consists of one or more binary digits)?', opts:['A. (0|1)*','B. (0|1)+','C. 0 | 1+'], ans:1, hint:'one or more = + ، فالتعبير الصحيح هو (0|1)+ (لاحظ الأقواس حول 0|1)'},
+  {sec:3, type:'اختار الصح', q:'Which of the following is a regular expression that represents hexadecimal numbers (one or more hexadecimal digits followed by x or X)?', opts:['A. [0-9A-F]+ (x | X)','B. ([0-9] o [A-F] o (x | X))*','C. ([0-9] o [A-F] o (x | X))+'], ans:0, hint:'one or more hexadecimal digits = [0-9A-F]+ ، followed by x or X = (x|X) → فالتعبير = [0-9A-F]+ (x|X)'}
+];
+
+/* ===================== STARS BACKGROUND ===================== */
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+const stars = [];
+for(let i=0;i<140;i++){
+  stars.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*1.4+0.3,
+    phase:Math.random()*Math.PI*2,
+    speed:Math.random()*0.6+0.2
+  });
+}
+function animateStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const t = Date.now()*0.001;
+  stars.forEach(s=>{
+    const op = 0.25 + 0.65*Math.abs(Math.sin(t*s.speed + s.phase));
+    ctx.globalAlpha = op;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(animateStars);
+}
+animateStars();
+
+/* ===================== STATE ===================== */
+let currentTopicIndex = null;
+let quizQueue = [];
+let quizIdx = 0;
+let score = 0;
+let answered = false;
+let isFullQuiz = false;
+let lastSec = -1;
+
+/* ===================== SCREEN MANAGEMENT ===================== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function goHome(){ showScreen('screen-home'); }
+
+/* ===================== MAP ===================== */
+function goMap(){
+  const grid = document.getElementById('map-grid');
+  grid.innerHTML = topics.map((t,i)=>`
+    <div class="topic-card" style="animation-delay:${i*0.1}s; --tc:${t.color}" onclick="goStudy(${i})">
+      <div class="topic-num">#${i+1}</div>
+      <div class="topic-icon">${t.icon}</div>
+      <div class="topic-name" style="color:${t.color}">${t.nameAr}</div>
+      <div class="topic-qcount">${t.qCount} أسئلة</div>
+    </div>
+  `).join('');
+  // reflow to retrigger stagger animation
+  grid.querySelectorAll('.topic-card').forEach(c=>{
+    c.style.animation='none';
+    void c.offsetWidth;
+    c.style.animation=null;
+  });
+  showScreen('screen-map');
+}
+
+/* ===================== STUDY ===================== */
+function goStudy(idx){
+  currentTopicIndex = idx;
+  const t = topics[idx];
+  const container = document.getElementById('study-content');
+  let html = `
+    <div class="study-header">
+      <div class="study-icon" style="background:${t.color}22">${t.icon}</div>
+      <div>
+        <h2 style="color:${t.color}">${t.nameAr}</h2>
+        <span class="qcount-badge">${t.qCount} أسئلة</span>
+      </div>
+    </div>
+    <div class="keypoints">
+  `;
+  t.keyPoints.forEach((kp,i)=>{
+    html += `<div class="keypoint-card" style="animation-delay:${i*0.12}s">
+      <div class="kp-icon">${kp.icon}</div>
+      <div class="kp-body"><div class="kp-label" style="color:${t.color}">${kp.label}</div><div class="kp-text">${kp.text}</div></div>
+    </div>`;
+  });
+  html += `</div>`;
+  if (t.extra && t.extra.type === 'table') {
+    html += `<div class="extra-table"><table>`;
+    t.extra.rows.forEach((row, ri)=>{
+      const tag = ri===0 ? 'th' : 'td';
+      html += `<tr>` + row.map(c=>`<${tag}>${c}</${tag}>`).join('') + `</tr>`;
+    });
+    html += `</table></div>`;
+  }
+  html += `<div class="basmoga-box">
+    <div class="basmoga-title">👆 البصموجة</div>
+    <ul>${t.basmoga.map(h=>`<li>${h}</li>`).join('')}</ul>
+  </div>`;
+  html += `<div class="study-buttons">
+    <button class="btn btn-primary" onclick="startTopicQuiz(${idx})">جرب أسئلة الموضوع ده 🎯</button>
+    <button class="btn btn-secondary" onclick="goMap()">رجوع للخريطة</button>
+  </div>`;
+  container.innerHTML = html;
+  showScreen('screen-study');
+}
+
+/* ===================== QUICK SUMMARY ===================== */
+function goQuickSummary(){
+  const container = document.getElementById('study-content');
+  let html = `<div class="study-header">
+    <div class="study-icon" style="background:${'#fde047'}22">⚡</div>
+    <div><h2 style="color:#fde047">ملخص سريع - كل البصمجات</h2></div>
+  </div>`;
+  topics.forEach((t)=>{
+    html += `<div class="basmoga-box" style="margin-bottom:4px;">
+      <div class="basmoga-title" style="color:${t.color}">${t.icon} ${t.nameAr}</div>
+      <ul>${t.basmoga.map(h=>`<li>${h}</li>`).join('')}</ul>
+    </div>`;
+  });
+  html += `<div class="study-buttons">
+    <button class="btn btn-primary" onclick="startFullQuiz()">جرب الكويز الكامل 🎯</button>
+    <button class="btn btn-secondary" onclick="goHome()">الرئيسية 🏠</button>
+  </div>`;
+  container.innerHTML = html;
+  showScreen('screen-study');
+}
+
+/* ===================== QUIZ ===================== */
+function startTopicQuiz(idx){
+  quizQueue = questions.filter(q=>q.sec===idx);
+  isFullQuiz = false;
+  lastSec = idx;
+  quizIdx = 0;
+  score = 0;
+  document.getElementById('quiz-progress-fill').style.width = '0%';
+  showScreen('screen-quiz');
+  renderQuizQuestion();
+}
+
+function startFullQuiz(){
+  quizQueue = questions.slice();
+  isFullQuiz = true;
+  lastSec = -1;
+  quizIdx = 0;
+  score = 0;
+  document.getElementById('quiz-progress-fill').style.width = '0%';
+  showScreen('screen-quiz');
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  const q = quizQueue[quizIdx];
+  const topic = topics[q.sec];
+  if (isFullQuiz && q.sec !== lastSec) {
+    showSectionTransition(topic, ()=>{ lastSec = q.sec; doRenderQuestion(q, topic); });
+  } else {
+    lastSec = q.sec;
+    doRenderQuestion(q, topic);
+  }
+}
+
+function showSectionTransition(topic, cb){
+  const el = document.getElementById('section-transition');
+  el.querySelector('.st-icon').textContent = topic.icon;
+  const nameEl = el.querySelector('.st-name');
+  nameEl.textContent = topic.nameAr;
+  nameEl.style.color = topic.color;
+  el.classList.remove('hidden');
+  setTimeout(()=>{
+    el.classList.add('hidden');
+    setTimeout(cb, 400);
+  }, 1100);
+}
+
+function doRenderQuestion(q, topic){
+  answered = false;
+  document.getElementById('quiz-progress-fill').style.width = (quizIdx/quizQueue.length*100)+'%';
+
+  const badge = document.getElementById('quiz-badge');
+  badge.textContent = topic.icon + ' ' + topic.nameAr;
+  badge.style.background = topic.color;
+
+  document.getElementById('quiz-score').textContent = 'النتيجة: ' + score;
+  document.getElementById('quiz-counter').textContent = (quizIdx+1) + ' / ' + quizQueue.length;
+
+  const card = document.getElementById('question-card');
+  card.classList.remove('slide-in');
+  void card.offsetWidth;
+  card.classList.add('slide-in');
+
+  const typeEl = document.getElementById('question-type');
+  typeEl.textContent = q.type;
+  typeEl.style.background = topic.color;
+
+  document.getElementById('question-text').textContent = q.q;
+
+  const optsContainer = document.getElementById('question-options');
+  optsContainer.innerHTML = '';
+  q.opts.forEach((opt, i)=>{
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.onclick = ()=>selectOption(i);
+    const letter = opt.charAt(0);
+    const rest = opt.substring(opt.indexOf('.')+1).trim();
+    div.innerHTML = `<div class="option-letter">${letter}</div><div class="option-text">${rest}</div>`;
+    optsContainer.appendChild(div);
+  });
+
+  document.getElementById('hint-box').classList.add('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+}
+
+function selectOption(i){
+  if (answered) return;
+  answered = true;
+  const q = quizQueue[quizIdx];
+  const opts = document.querySelectorAll('#question-options .option');
+
+  if (i === q.ans) {
+    opts[i].classList.add('correct');
+    score++;
+    showFlash('✅ صح!', 'correct');
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    showFlash('❌ غلط!', 'wrong');
+  }
+  opts.forEach(o=>o.classList.add('disabled'));
+
+  document.getElementById('quiz-score').textContent = 'النتيجة: ' + score;
+
+  const hintBox = document.getElementById('hint-box');
+  hintBox.querySelector('.hint-text').textContent = q.hint;
+  hintBox.classList.remove('hidden');
+
+  document.getElementById('next-btn').classList.remove('hidden');
+}
+
+function showFlash(text, type){
+  const el = document.getElementById('flash-popup');
+  el.textContent = text;
+  el.className = 'flash-popup ' + type;
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(()=>{ el.classList.remove('show'); }, 900);
+}
+
+function nextQuestion(){
+  quizIdx++;
+  if (quizIdx >= quizQueue.length) {
+    showResults();
+  } else {
+    renderQuizQuestion();
+  }
+}
+
+/* ===================== RESULTS ===================== */
+function showResults(){
+  const total = quizQueue.length;
+  const pct = Math.round(score/total*100);
+  let emoji, msg;
+  if (pct === 100) { emoji='🏆'; msg='PERFECT! 🏆'; }
+  else if (pct >= 80) { emoji='🥇'; msg='ممتاز! 🥇'; }
+  else if (pct >= 60) { emoji='👍'; msg='كويس! 👍'; }
+  else if (pct >= 40) { emoji='📚'; msg='ذاكر تاني 📚'; }
+  else { emoji='😅'; msg='راجع المحاضرة 😅'; }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-score').textContent = score + ' / ' + total;
+  document.getElementById('result-pct').textContent = pct + '%';
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-correct').textContent = score;
+  document.getElementById('result-wrong').textContent = total - score;
+  document.getElementById('result-pctgrid').textContent = pct + '%';
+
+  document.getElementById('confetti-container').innerHTML = '';
+  showScreen('screen-results');
+  if (pct >= 60) triggerConfetti();
+}
+
+function restartQuiz(){
+  quizIdx = 0;
+  score = 0;
+  lastSec = isFullQuiz ? -1 : quizQueue[0].sec;
+  document.getElementById('confetti-container').innerHTML = '';
+  showScreen('screen-quiz');
+  renderQuizQuestion();
+}
+
+function triggerConfetti(){
+  const container = document.getElementById('confetti-container');
+  const colors = ['#6c63ff','#22d3a5','#f43f5e','#fde047','#a78bfa','#fb923c'];
+  for (let i=0; i<60; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + '%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = (Math.random()*0.6) + 's';
+    c.style.animationDuration = (2 + Math.random()*1.6) + 's';
+    container.appendChild(c);
+    setTimeout(()=>c.remove(), 4500);
+  }
+}
+
+/* ===================== INIT ===================== */
+document.getElementById('total-questions').textContent = questions.length;
+document.getElementById('total-topics').textContent = topics.length;
+</script>
+</body>
+</html>
